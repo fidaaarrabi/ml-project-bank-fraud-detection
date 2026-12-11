@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Planning-blue)
+![Status](https://img.shields.io/badge/Status-Stage%201%20Implementation%20Complete-success)
 ![Project](https://img.shields.io/badge/Academic-ML%20Lab-64748B)
 ![Submission deadline](https://img.shields.io/badge/Final%20Submission-31%20Jan%202027-64748B)
 
@@ -17,6 +17,18 @@ This project investigates how to detect fraudulent bank-account applications whe
 We use the **Bank Account Fraud (BAF) dataset, Base version**, described by Jesus et al. (NeurIPS 2022). The dataset contains approximately one million synthetic applications across eight months, with about 1% labeled as fraud.
 
 The project follows **three prescribed stages**. Each stage includes self-learning questions, evidence-driven experiments, a reproducible implementation, and a written interpretation. The goal is to explain *why* results change, not merely report the best score.
+
+## Project Status
+
+**Last updated: December 11, 2026**
+
+| Stage | Implementation | Report |
+|---|---|---|
+| Stage 1 — Rare Fraud Detection | Completed | Pending |
+| Stage 2 — Random Forest | Not started | Pending |
+| Stage 3 — Temporal Evaluation | Not started | Pending |
+
+The Stage 1 implementation has been integrated into `main`. The notebook contains the completed experiments and saved outputs without execution errors. The written report remains pending clarification of the preferred submission format.
 
 ## Research Stages
 
@@ -60,7 +72,7 @@ The project follows **three prescribed stages**. Each stage includes self-learni
 - **Source:** [Bank Account Fraud Dataset — NeurIPS 2022 (Kaggle)](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022)
 - **Official documentation and datasheet:** [Feedzai BAF repository](https://github.com/feedzai/bank-account-fraud)
 - **File:** `Base.csv` only; other variants are outside the assignment scope.
-- **Target:** `is_fraud` (`1` means fraud).
+- **Target:** `fraud_bool` (`1` means fraud).
 - **Time variable:** `month` (months 0–7).
 
 The data are synthetic, designed to resemble an anonymized real banking dataset; they do not contain real customers.
@@ -84,7 +96,9 @@ The data are synthetic, designed to resemble an anonymized real banking dataset;
 5. Standardize numeric features for logistic regression, fitting the scaler on **training months only**.
 6. If random forest training is too slow, the assignment permits using a random **30% of training applications**; document any sampling and its effect.
 
-Raw data should not be committed to the repository. Dataset acquisition and local paths will be documented when implementation begins.
+Download the raw dataset separately and place it at `data/raw/Base.csv`. Do not commit raw data to the repository.
+
+Stage 1 retains 29 original predictors (24 numerical and 5 categorical), producing 50 processed features after one-hot encoding. Original sentinel values are preserved before numerical standardization; no imputation or additional missingness indicators are introduced.
 
 ## Evaluation Protocol
 
@@ -96,7 +110,7 @@ Additional required outputs include:
 - Stage 2: average precision and recall at 5% FPR for each forest configuration.
 - Stage 3: fraud rate and recall at 5% FPR by month; flagged application counts, precision, and recall for fixed-threshold and top-K rules at 1% and 5% budgets.
 
-The exact threshold-selection and tie-handling conventions will be documented in the implementation to make results reproducible.
+For Stage 1, thresholds are selected on validation month 5 from ROC operating points to maximize recall subject to FPR ≤ 5%. The first maximum-recall point in ROC order is selected; predictions use scores greater than or equal to the selected threshold. The same validation data are used to select and evaluate these thresholds, so these are not independent final-test estimates.
 
 ## Scientific and Academic Integrity
 
@@ -111,7 +125,7 @@ The exact threshold-selection and tie-handling conventions will be documented in
 
 ## Technical Stack
 
-| Purpose | Planned tools |
+| Purpose | Tools |
 |---|---|
 | Programming | Python 3.11+ |
 | Data manipulation | pandas, NumPy |
@@ -121,17 +135,18 @@ The exact threshold-selection and tie-handling conventions will be documented in
 | Tests | pytest |
 | Collaboration | Git, GitHub Issues, pull requests |
 
-These are planned tools, not a claim that the dependencies or code have already been installed.
+Stage 1 uses Python, pandas, NumPy, SciPy, scikit-learn, Matplotlib, Seaborn and Jupyter. Testing and further modularization are planned as needed.
 
 ## Repository Architecture
 
-The existing repository will be audited before adopting or changing a directory layout. Proposed organization (not yet implemented):
+The layout below is the planned project structure; not all directories or modules have been implemented. The Stage 1 notebook is available at `notebooks/01_stage1_dataset_study.ipynb`.
 
 ```text
 ml-project-bank-fraud-detection/
 ├── data/
 │   └── README.md
 ├── notebooks/
+│   └── 01_stage1_dataset_study.ipynb
 ├── src/
 │   ├── data_loading.py
 │   ├── preprocessing.py
@@ -162,7 +177,28 @@ git clone https://github.com/fidaaarrabi/ml-project-bank-fraud-detection.git
 cd ml-project-bank-fraud-detection
 ```
 
-**Environment setup and dataset-loading commands will be added after the project structure and dependencies are implemented and verified.**
+### Install Dependencies
+
+Create or select a Python environment, then run:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install jupyter ipykernel scipy
+```
+
+### Download the Dataset
+
+Download the [BAF dataset from Kaggle](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022), extract only `Base.csv`, and place it at:
+
+```text
+data/raw/Base.csv
+```
+
+### Run Stage 1
+
+Open [the Stage 1 notebook](notebooks/01_stage1_dataset_study.ipynb) in VS Code or Jupyter (from the repository root or notebook directory). Select the Python environment containing the dependencies, restart the kernel, and run all cells sequentially.
+
+Both Logistic Regression models use `random_state=42`. The notebook produces the data analysis, preprocessing checks, experiment tables and figures. Months 6–7 remain reserved for Stage 3.
 
 ## Semester Roadmap
 
@@ -176,11 +212,45 @@ cd ml-project-bank-fraud-detection
 | Dec 21, 2026–Jan 17, 2027 | **Stage 3 — Later months and review budgets:** fixed thresholds, top-1% and top-5% review budgets, operational recommendation | Month-by-month tables, budget analysis, Stage 3 report |
 | Jan 18–31, 2027 | **Final integration and submission:** reproducibility checks, combined report and documentation | Final report, runnable code, validated figures and tables |
 
-**Scheduling note:** Project foundation is targeted for completion by November 9; completion should be confirmed by both contributors. Stage 1 is planned for November 10–23. Later dates are provisional and can be adjusted without changing the January 31 submission deadline.
+**Progress update — December 11, 2026:** Stage 1 implementation has been completed and merged into main. The written report remains pending. The roadmap records the original plan; subsequent schedules may be adjusted according to actual progress without changing the final submission deadline.
 
 ## Results and Findings
 
-**Status: Planning — no experimental results are reported yet.** Findings will be added only after experiments have been run and validated.
+### Stage 1 — Logistic Regression Baselines
+
+Evaluation: validation month 5 (119,323 applications, including 1,411 fraud cases).
+
+| Model | Accuracy | Average Precision | Recall at max. 5% FPR | Precision at max. 5% FPR |
+|---|---:|---:|---:|---:|
+| Never-Fraud Baseline | 0.988175 | 0.011825 | 0.000000 | 0.000000 |
+| Unweighted Logistic Regression | 0.988250 | 0.154753 | 0.501063 | 0.107692 |
+| Weighted Logistic Regression | 0.863706 | 0.149810 | 0.500354 | 0.107556 |
+
+Accuracy is measured at the default threshold of 0.5 for both Logistic Regression models. Their selected operating points achieve an FPR of approximately 4.9681%. The Never-Fraud baseline flags no applications (FPR = 0; precision is reported as zero by convention).
+
+### Selected Stage 2 Reference Model
+
+| Property | Value |
+|---|---:|
+| Model | Unweighted Logistic Regression |
+| Original predictors | 29 |
+| Processed features | 50 |
+| Training applications | 675,666 |
+| Validation applications | 119,323 |
+| Average Precision | 0.154753 |
+| ROC-AUC | 0.877500 |
+| Recall at maximum 5% FPR | 0.501063 |
+| Selected validation threshold (rounded) | 0.026848 |
+
+The Stage 1 notebook documents the reference model selection, experimental results, hypotheses and limitations. The rounded threshold above is for presentation; use the full-precision threshold computed in the notebook for subsequent experiments.
+
+### Stage 2 — Random Forest
+
+Experiments pending.
+
+### Stage 3 — Temporal Evaluation
+
+Experiments pending.
 
 ## Collaboration and Development Practices
 
